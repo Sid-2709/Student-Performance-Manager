@@ -2,9 +2,9 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 import json
+import database
 
 FILE_NAME = "students.json"
-students = []
 
 
 def load_students():
@@ -15,11 +15,6 @@ def load_students():
 
     except (FileNotFoundError, json.JSONDecodeError):
         return []
-
-
-def save_students():
-    with open(FILE_NAME, "w") as file:
-        json.dump({"students": students}, file, indent=4)
 
 
 def convert_marks(marks):
@@ -55,21 +50,37 @@ def calculate_grade(average):
         return "Fail"
 
 
-def get_student(roll_no):
-    for student in students:
-        if student["roll_no"] == roll_no:
-            return student
+def migrate_json_to_database():
+    old_students = load_students()
 
-    return None
+    for student in old_students:
+        roll_no = int(student["roll_no"])
+        marks = convert_marks(student["marks"])
+
+        if database.search_student(roll_no) is None:
+            database.add_student(
+                roll_no,
+                student["name"],
+                marks["Maths"],
+                marks["Science"],
+                marks["English"]
+            )
 
 
 def refresh_table():
     for item in student_table.get_children():
         student_table.delete(item)
 
+    students = database.get_all_students()
+
     for student in students:
-        marks = convert_marks(student["marks"])
-        student["marks"] = marks
+        roll_no, name, maths, science, english = student
+
+        marks = {
+            "Maths": maths,
+            "Science": science,
+            "English": english
+        }
 
         average = calculate_average(marks)
         grade = calculate_grade(average)
@@ -78,11 +89,11 @@ def refresh_table():
             "",
             "end",
             values=(
-                student["name"],
-                student["roll_no"],
-                marks["Maths"],
-                marks["Science"],
-                marks["English"],
+                name,
+                roll_no,
+                maths,
+                science,
+                english,
                 f"{average:.2f}",
                 grade
             )
@@ -141,7 +152,7 @@ def open_add_student():
 
         roll_no = int(roll_text)
 
-        if get_student(roll_no):
+        if database.search_student(roll_no):
             messagebox.showerror("Duplicate", "Roll number already exists.")
             return
 
@@ -168,15 +179,14 @@ def open_add_student():
                 )
                 return
 
-        student = {
-            "name": name,
-            "roll_no": roll_no,
-            "marks": marks
-        }
+        database.add_student(
+            roll_no,
+            name,
+            maths,
+            science,
+            english
+        )
 
-        students.append(student)
-
-        save_students()
         refresh_table()
 
         messagebox.showinfo("Success", "Student added successfully!")
@@ -225,25 +235,30 @@ def open_search_student():
             messagebox.showerror("Invalid Input", "Enter a valid roll number.")
             return
 
-        student = get_student(int(roll_text))
+        student = database.search_student(int(roll_text))
 
         if student is None:
             messagebox.showerror("Not Found", "Student does not exist.")
             return
 
-        marks = convert_marks(student["marks"])
-        student["marks"] = marks
+        roll_no, name, maths, science, english = student
+
+        marks = {
+            "Maths": maths,
+            "Science": science,
+            "English": english
+        }
 
         average = calculate_average(marks)
         grade = calculate_grade(average)
 
         messagebox.showinfo(
             "Student Found",
-            f"Name: {student['name']}\n"
-            f"Roll Number: {student['roll_no']}\n"
-            f"Maths: {marks['Maths']}\n"
-            f"Science: {marks['Science']}\n"
-            f"English: {marks['English']}\n"
+            f"Name: {name}\n"
+            f"Roll Number: {roll_no}\n"
+            f"Maths: {maths}\n"
+            f"Science: {science}\n"
+            f"English: {english}\n"
             f"Average: {average:.2f}\n"
             f"Grade: {grade}"
         )
@@ -282,13 +297,14 @@ def open_edit_student():
             messagebox.showerror("Invalid Input", "Enter a valid roll number.")
             return
 
-        student = get_student(int(roll_text))
+        roll_no = int(roll_text)
+        student = database.search_student(roll_no)
 
         if student is None:
             messagebox.showerror("Not Found", "Student does not exist.")
             return
 
-        student["marks"] = convert_marks(student["marks"])
+        roll_no, name, maths, science, english = student
 
         for widget in edit_window.winfo_children()[3:]:
             widget.destroy()
@@ -296,16 +312,22 @@ def open_edit_student():
         tk.Label(edit_window, text="Student Name:").pack(pady=5)
 
         name_entry = tk.Entry(edit_window)
-        name_entry.insert(0, student["name"])
+        name_entry.insert(0, name)
         name_entry.pack()
 
         fields["name"] = name_entry
+
+        subject_values = {
+            "Maths": maths,
+            "Science": science,
+            "English": english
+        }
 
         for subject in ["Maths", "Science", "English"]:
             tk.Label(edit_window, text=subject + " Marks:").pack(pady=5)
 
             entry = tk.Entry(edit_window)
-            entry.insert(0, str(student["marks"][subject]))
+            entry.insert(0, str(subject_values[subject]))
             entry.pack()
 
             fields[subject] = entry
@@ -336,10 +358,14 @@ def open_edit_student():
                 messagebox.showerror("Invalid Input", "Marks must be numbers.")
                 return
 
-            student["name"] = name
-            student["marks"] = marks
+            database.update_student(
+                roll_no,
+                name,
+                marks["Maths"],
+                marks["Science"],
+                marks["English"]
+            )
 
-            save_students()
             refresh_table()
 
             messagebox.showinfo("Success", "Student updated successfully!")
@@ -377,23 +403,21 @@ def delete_student():
     )
 
     if confirm:
-        student = get_student(roll_no)
+        database.delete_student(roll_no)
+        refresh_table()
 
-        if student:
-            students.remove(student)
-            save_students()
-            refresh_table()
-
-            messagebox.showinfo("Success", "Student deleted successfully!")
+        messagebox.showinfo("Success", "Student deleted successfully!")
 
 
 def exit_application():
     root.destroy()
 
 
-students = load_students()
+database.initialize_database()
+migrate_json_to_database()
 
 root = tk.Tk()
+
 root.title("Student Performance Manager")
 root.geometry("1000x650")
 root.resizable(False, False)
