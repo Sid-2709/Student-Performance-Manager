@@ -208,3 +208,6 @@ python gui.py
 - v2.0 – Tkinter Graphical User Interface
 - v3.0 – Planned SQLite Database Integration
 - v4.0 – Planned FastAPI Backend
+
+
+<img width="745" height="485" alt="image" src="https://github.com/user-attachments/assets/66e7076f-633a-4a8d-86c3-a2dc199ebad5" />
