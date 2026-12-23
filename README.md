@@ -170,3 +170,41 @@ There is still a lot to learn and improve, and that's exactly what makes this pr
 <p align="center">
   ⭐ If you find this project interesting, consider giving it a star!
 </p>
+
+
+## Version 2.0 – Tkinter GUI
+
+The Student Performance Manager now includes a graphical user interface built using Python's Tkinter library.
+
+### New Features
+- Desktop application interface
+- Add student records through input forms
+- View student records in a table
+- Search students using roll numbers
+- Edit existing student details
+- Delete student records with confirmation
+- Automatic average and grade calculation
+- JSON-based data persistence
+- Input validation and error handling
+
+### Technologies Used
+- Python
+- Tkinter
+- JSON
+- Git and GitHub
+
+### How to Run
+
+1. Clone the repository.
+2. Open the project folder in VS Code.
+3. Run the following command:
+
+```bash
+python gui.py
+```
+
+### Project Versions
+- v1.0 – Command Line Interface
+- v2.0 – Tkinter Graphical User Interface
+- v3.0 – Planned SQLite Database Integration
+- v4.0 – Planned FastAPI Backend
