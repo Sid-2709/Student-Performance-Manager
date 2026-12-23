@@ -93,3 +93,6 @@ python gui.py
 ---
 
 Built with Python, curiosity, and a little bit of patience. ❤️
+
+<img width="1492" height="856" alt="image" src="https://github.com/user-attachments/assets/6fcffbf2-5e63-43bf-9e1e-595c1a415413" />
+
