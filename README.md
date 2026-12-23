@@ -109,7 +109,7 @@ Working on this project helped me gain practical experience with:
 - Lists and dictionaries
 - File handling and JSON
 - Exception handling and input validation
-- Object-independent GUI development using Tkinter
+- GUI development using Tkinter
 - SQL queries and SQLite
 - CRUD operations
 - Database connections and cursors
@@ -123,6 +123,10 @@ Working on this project helped me gain practical experience with:
 - Explore PostgreSQL integration.
 - Add student performance reports and visualizations.
 - Improve the application's interface and functionality.
+
+## 🖥️ Application Preview
+
+Here's a look at the Student Performance Manager desktop interface:
 
 <img width="1492" height="856" alt="image" src="https://github.com/user-attachments/assets/6fcffbf2-5e63-43bf-9e1e-595c1a415413" />
 
